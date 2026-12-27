@@ -1,0 +1,10 @@
+{
+  "name": "Tabung Keluarga",
+  "short_name": "Tabung",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f4f7f4",
+  "theme_color": "#173b32",
+  "description": "Pengurusan tabung keluarga Tok Ma dan Tok Ayah",
+  "icons": []
+}

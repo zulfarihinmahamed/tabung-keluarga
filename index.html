@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#173b32"><meta name="description" content="Pengurusan tabung keluarga Tok Ma dan Tok Ayah">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Tabung Keluarga</title>
+<style>
+:root{--bg:#f4f7f4;--ink:#18352d;--muted:#718078;--line:#e2e9e3;--green:#1d6b50;--mint:#e6f3eb;--red:#b94b48;--amber:#a56a13;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:linear-gradient(135deg,#173b32,#287456);color:white;padding:24px 18px 28px;border-radius:0 0 24px 24px}
+.wrap{max-width:850px;margin:auto;padding:0 14px}header .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+h1{font-size:23px;margin:0}header p{color:#d7e8de;margin:6px 0 0;font-size:13px}
+button,.btn{border:0;border-radius:12px;padding:11px 14px;font-weight:650;background:var(--green);color:white;cursor:pointer}
+button.secondary{background:#edf3ee;color:var(--ink)}button.danger{background:#fff0ef;color:var(--red)}
+.tabs{display:flex;gap:7px;overflow:auto;padding:16px 0 10px}.tabs button{white-space:nowrap;background:#e8eee9;color:#4b5d53}.tabs button.active{background:var(--green);color:#fff}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0 16px}
+.card,.panel{background:white;border:1px solid var(--line);border-radius:17px;padding:15px;box-shadow:0 3px 12px #173b3208}
+.card small,.muted{color:var(--muted)}.amount{font-size:23px;font-weight:800;margin-top:5px;letter-spacing:-.5px}.green{color:var(--green)}.red{color:var(--red)}
+.panel{margin:12px 0}.panel h2{font-size:17px;margin:0 0 12px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:13px;color:#53645a;margin:9px 0 5px}input,select,textarea{width:100%;border:1px solid #d8e2da;border-radius:10px;padding:12px;background:#fff;color:var(--ink);font:inherit}
+input:focus,select:focus{outline:2px solid #a9d3b9;border-color:var(--green)}
+form .actions{display:flex;gap:8px;margin-top:13px;flex-wrap:wrap}
+.item{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}
+.item strong{display:block}.item small{color:var(--muted)}
+.pill{font-size:11px;border-radius:20px;padding:4px 8px;background:var(--mint);color:var(--green);display:inline-block}
+.hidden{display:none!important}.empty{padding:22px;text-align:center;color:var(--muted)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap}.toolbar button{font-size:12px;padding:9px 11px}
+.note{font-size:12px;color:var(--muted);line-height:1.5}.debtbar{height:7px;background:#edf1ed;border-radius:9px;overflow:hidden;margin-top:7px}.debtbar span{display:block;height:100%;background:#d59a3a}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:25px 10px}
+@media(min-width:650px){.cards{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="top"><div><h1>Tabung Keluarga</h1><p>Pengurusan kewangan Tok Ma & Tok Ayah</p></div><span style="font-size:28px">🌿</span></div>
+</div></header>
+<main class="wrap">
+ <nav class="tabs" aria-label="Navigasi">
+  <button class="active" data-tab="utama">Ringkasan</button><button data-tab="transaksi">Cash In / Out</button><button data-tab="hutang">Penghutang</button><button data-tab="laporan">Laporan</button><button data-tab="tetapan">Tetapan</button>
+ </nav>
+ <section id="utama">
+  <div class="cards">
+   <div class="card"><small>Tabung kecemasan</small><div class="amount green" id="emergency">RM0.00</div><small>Baki semasa</small></div>
+   <div class="card"><small>Duit belanja</small><div class="amount" id="spending">RM0.00</div><small>Baki semasa</small></div>
+   <div class="card"><small>Jumlah dalam bank</small><div class="amount" id="bank">RM0.00</div><small>Kedua-dua tabung</small></div>
+   <div class="card"><small>Jumlah penghutang</small><div class="amount red" id="debtTotal">RM0.00</div><small>Baki belum dibayar</small></div>
+  </div>
+  <div class="panel"><div class="row"><h2>Transaksi terkini</h2><button class="secondary" onclick="showTab('transaksi')">Lihat semua</button></div><div id="recent"></div></div>
+  <div class="panel"><div class="row"><h2>Penghutang aktif</h2><button class="secondary" onclick="showTab('hutang')">Urus</button></div><div id="debtPreview"></div></div>
+ </section>
+ <section id="transaksi" class="hidden">
+  <div class="panel"><h2>Tambah transaksi</h2>
+   <form id="txForm">
+    <div class="grid2"><div><label>Jenis transaksi</label><select id="txType"><option value="in">Cash In (+)</option><option value="out">Cash Out (−)</option></select></div><div><label>Tabung</label><select id="txFund"><option value="emergency">Tabung kecemasan</option><option value="spending">Duit belanja</option></select></div></div>
+    <div class="grid2"><div><label>Tarikh</label><input type="date" id="txDate" required></div><div><label>Jumlah (RM)</label><input type="number" id="txAmount" min="0.01" step="0.01" placeholder="0.00" required></div></div>
+    <label>Kategori</label><select id="txCategory"><option>Sumbangan bulanan</option><option>Bayaran balik hutang</option><option>Perbelanjaan keluarga</option><option>Keperluan Tok Ma / Tok Ayah</option><option>Bank / pindahan</option><option>Pelarasan baki</option><option>Lain-lain</option></select>
+    <label>Catatan / Nama penyumbang</label><input id="txNote" placeholder="Contoh: Pok Su - September 2026">
+    <div class="actions"><button type="submit">Simpan transaksi</button><button type="reset" class="secondary">Kosongkan</button></div>
+   </form>
+  </div>
+  <div class="panel"><div class="row"><h2>Sejarah transaksi</h2><select id="filterFund" style="width:auto;padding:8px"><option value="all">Semua tabung</option><option value="emergency">Kecemasan</option><option value="spending">Duit belanja</option></select></div><div id="txList"></div></div>
+ </section>
+ <section id="hutang" class="hidden">
+  <div class="panel"><h2>Tambah penghutang</h2><form id="debtForm">
+   <label>Nama penghutang</label><input id="debtName" placeholder="Nama" required>
+   <div class="grid2"><div><label>Jumlah hutang (RM)</label><input id="debtAmount" type="number" min="0.01" step="0.01" required placeholder="0.00"></div><div><label>Tarikh</label><input id="debtDate" type="date" required></div></div>
+   <label>Catatan</label><input id="debtNote" placeholder="Contoh: Duit tabung">
+   <div class="actions"><button type="submit">Tambah hutang</button></div>
+  </form></div>
+  <div class="panel"><h2>Senarai penghutang</h2><div id="debtList"></div></div>
+ </section>
+ <section id="laporan" class="hidden">
+  <div class="panel"><h2>Laporan kewangan</h2><div id="report"></div><div class="toolbar" style="margin-top:14px"><button onclick="exportJSON()">Backup data (JSON)</button><button class="secondary" onclick="exportCSV()">Muat turun CSV</button><label class="btn secondary" style="margin:0">Import backup<input type="file" accept="application/json" id="importFile" hidden></label></div><p class="note">Buat backup secara berkala. Data disimpan dalam browser/peranti ini sahaja.</p></div>
+ </section>
+ <section id="tetapan" class="hidden">
+  <div class="panel"><h2>Baki pembukaan</h2><p class="note">Tetapkan baki awal yang sedia ada sebelum mula merekod transaksi dalam aplikasi.</p>
+   <form id="openingForm"><div class="grid2"><div><label>Tabung kecemasan (RM)</label><input type="number" id="openEmergency" step=".01" min="0" required></div><div><label>Duit belanja (RM)</label><input type="number" id="openSpending" step=".01" min="0" required></div></div><div class="actions"><button>Simpan baki pembukaan</button></div></form>
+  </div>
+  <div class="panel"><h2>Data & keselamatan</h2><p class="note">Aplikasi ini menyimpan rekod secara lokal pada peranti dan browser yang digunakan. Ia belum disambungkan ke Google Sheets atau pangkalan data awan. Untuk guna pada telefon lain, eksport backup dan import pada peranti tersebut.</p><div class="toolbar"><button class="secondary" onclick="exportJSON()">Eksport backup</button><button class="danger" onclick="resetAll()">Padam semua data transaksi</button></div></div>
+ </section>
+</main>
+<footer>Tabung Keluarga • PWA • Data disimpan pada peranti ini</footer>
+<script>
+const KEY='tabungKeluarga_v1';
+const seed={opening:{emergency:6700,spending:900},transactions:[],debts:[
+ {id:1,name:'Mama',original:1300,paid:0,date:'2026-12-27',note:'Hutang duit tabung'},
+ {id:2,name:'Kakti',original:1200,paid:0,date:'2026-12-27',note:'Hutang duit tabung'},
+ {id:3,name:'M Udin',original:1200,paid:0,date:'2026-12-27',note:'RM700 + RM500'},
+ {id:4,name:'Motor Ma',original:230,paid:0,date:'2026-12-27',note:'Hutang duit tabung'}
+]};
+let db=load();
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||structuredClone(seed)}catch(e){return structuredClone(seed)}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+const money=n=>'RM'+Number(n||0).toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
+const today=()=>new Date().toLocaleDateString('en-CA');
+function bal(f){return Number(db.opening[f])+db.transactions.filter(t=>t.fund===f).reduce((s,t)=>s+(t.type==='in'?1:-1)*Number(t.amount),0)}
+function debtBal(d){return Math.max(0,Number(d.original)-Number(d.paid||0))}
+function showTab(id){document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));render()}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+document.getElementById('txDate').value=today();document.getElementById('debtDate').value=today();
+document.getElementById('txForm').onsubmit=e=>{e.preventDefault();let amount=+txAmount.value;if(amount<=0)return;db.transactions.unshift({id:Date.now(),type:txType.value,fund:txFund.value,date:txDate.value,amount,category:txCategory.value,note:txNote.value.trim()});e.target.reset();txDate.value=today();save()};
+document.getElementById('debtForm').onsubmit=e=>{e.preventDefault();db.debts.push({id:Date.now(),name:debtName.value.trim(),original:+debtAmount.value,paid:0,date:debtDate.value,note:debtNote.value.trim()});e.target.reset();debtDate.value=today();save()};
+document.getElementById('filterFund').onchange=render;
+document.getElementById('openingForm').onsubmit=e=>{e.preventDefault();if(!confirm('Simpan baki pembukaan baharu?'))return;db.opening={emergency:+openEmergency.value,spending:+openSpending.value};save();alert('Baki pembukaan disimpan.')};
+function txHtml(t){return `<div class="item"><div><strong>${esc(t.note||t.category)}</strong><small>${t.date} · ${t.fund==='emergency'?'Tabung kecemasan':'Duit belanja'} · ${esc(t.category)}</small></div><div style="text-align:right"><strong class="${t.type==='in'?'green':'red'}">${t.type==='in'?'+':'−'}${money(t.amount)}</strong><button class="danger" style="padding:5px 8px;margin-top:5px;font-size:11px" onclick="delTx(${t.id})">Padam</button></div></div>`}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function delTx(id){if(confirm('Padam transaksi ini?')){db.transactions=db.transactions.filter(t=>t.id!==id);save()}}
+function payDebt(id){let d=db.debts.find(x=>x.id===id),v=prompt('Jumlah bayaran balik (RM). Baki: '+money(debtBal(d)));if(v===null)return;let n=Number(v);if(!n||n<=0||n>debtBal(d)){alert('Masukkan jumlah yang sah dan tidak melebihi baki.');return}d.paid=Number(d.paid||0)+n;d.payments=d.payments||[];d.payments.push({date:today(),amount:n});save()}
+function debtHtml(d){let b=debtBal(d),pct=d.original?Math.min(100,d.paid/d.original*100):0;return `<div class="item"><div style="flex:1"><strong>${esc(d.name)} <span class="pill">${b===0?'Selesai':'Belum selesai'}</span></strong><small>Asal ${money(d.original)} · Dibayar ${money(d.paid)}${d.note?' · '+esc(d.note):''}</small><div class="debtbar"><span style="width:${pct}%"></span></div></div><div style="text-align:right"><strong class="red">${money(b)}</strong><br><button style="padding:6px 8px;margin-top:6px;font-size:11px" onclick="payDebt(${d.id})">Bayar</button> <button class="danger" style="padding:6px 8px;font-size:11px" onclick="removeDebt(${d.id})">×</button></div></div>`}
+function removeDebt(id){if(confirm('Padam rekod penghutang ini?')){db.debts=db.debts.filter(d=>d.id!==id);save()}}
+function render(){
+ let e=bal('emergency'),s=bal('spending'),deb=db.debts.reduce((a,d)=>a+debtBal(d),0);
+ emergency.textContent=money(e);spending.textContent=money(s);bank.textContent=money(e+s);debtTotal.textContent=money(deb);
+ recent.innerHTML=db.transactions.slice(0,5).map(txHtml).join('')||'<div class="empty">Belum ada transaksi direkodkan.</div>';
+ debtPreview.innerHTML=db.debts.filter(d=>debtBal(d)>0).slice(0,4).map(d=>`<div class="item"><div><strong>${esc(d.name)}</strong><small>Baki hutang</small></div><strong class="red">${money(debtBal(d))}</strong></div>`).join('')||'<div class="empty">Tiada hutang tertunggak.</div>';
+ let f=filterFund.value,arr=db.transactions.filter(t=>f==='all'||t.fund===f);txList.innerHTML=arr.map(txHtml).join('')||'<div class="empty">Tiada transaksi.</div>';
+ debtList.innerHTML=db.debts.map(debtHtml).join('')||'<div class="empty">Belum ada penghutang.</div>';
+ report.innerHTML=`<div class="item"><span>Baki pembukaan kecemasan</span><strong>${money(db.opening.emergency)}</strong></div><div class="item"><span>Baki semasa kecemasan</span><strong>${money(e)}</strong></div><div class="item"><span>Baki pembukaan duit belanja</span><strong>${money(db.opening.spending)}</strong></div><div class="item"><span>Baki semasa duit belanja</span><strong>${money(s)}</strong></div><div class="item"><span>Jumlah cash in direkodkan</span><strong class="green">${money(db.transactions.filter(t=>t.type==='in').reduce((a,t)=>a+t.amount,0))}</strong></div><div class="item"><span>Jumlah cash out direkodkan</span><strong class="red">${money(db.transactions.filter(t=>t.type==='out').reduce((a,t)=>a+t.amount,0))}</strong></div><div class="item"><span>Jumlah hutang belum dibayar</span><strong class="red">${money(deb)}</strong></div><p class="note">Bilangan transaksi: ${db.transactions.length} · Penghutang: ${db.debts.length}</p>`;
+ openEmergency.value=db.opening.emergency;openSpending.value=db.opening.spending;
+}
+function exportJSON(){download('backup-tabung-keluarga.json',JSON.stringify(db,null,2),'application/json')}
+function exportCSV(){let rows=[['Tarikh','Jenis','Tabung','Kategori','Catatan','Jumlah'],...db.transactions.map(t=>[t.date,t.type,t.fund,t.category,t.note,t.amount])];let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');download('transaksi-tabung-keluarga.csv',csv,'text/csv')}
+function download(name,data,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+importFile.onchange=async e=>{let file=e.target.files[0];if(!file)return;try{let x=JSON.parse(await file.text());if(!x.opening||!Array.isArray(x.transactions)||!Array.isArray(x.debts))throw Error();if(confirm('Gantikan semua data semasa dengan backup ini?')){db=x;save();alert('Backup berjaya diimport.')}}catch(err){alert('Fail backup tidak sah.')}e.target.value=''};
+function resetAll(){if(confirm('Padam semua transaksi dan hutang, dan pulihkan baki pembukaan asal?')){db=structuredClone(seed);save()}}
+render();
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
